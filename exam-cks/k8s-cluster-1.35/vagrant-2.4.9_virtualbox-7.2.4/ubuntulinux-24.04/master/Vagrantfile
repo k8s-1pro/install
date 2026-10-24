@@ -39,7 +39,7 @@ apt-get install -y chrony
 echo '======== [5] kubeadm 설치 전 사전작업 ========'
 echo '======== Swap 비활성화 ========'
 swapoff -a
-sed -i '/swap/s/^/#/' /etc/fstab
+sed -i '\|^/swap.img| s|^|#|' /etc/fstab
 
 echo '======== [6] 컨테이너 런타임 설치 ========'
 echo '======== 컨테이너 런타임 설치 전 사전작업 ========'
@@ -125,13 +125,6 @@ chown $(id -u):$(id -g) $HOME/.kube/config
 echo '======== Master 노드에 Pod 생성 허용 ========'
 kubectl taint nodes cks-master node-role.kubernetes.io/control-plane:NoSchedule-
 
-echo '======== Pod Network 설치 (Cilium) ========'
-wget https://github.com/cilium/cilium-cli/releases/download/v0.19.2/cilium-linux-amd64.tar.gz
-tar xzvfC cilium-linux-amd64.tar.gz /usr/local/bin
-rm cilium-linux-amd64.tar.gz
-cilium install --version 1.19.3
-
-
 echo '======== [9] 쿠버네티스 편의기능 설치 ========'
 echo '======== kubectl 자동완성 기능 ========'
 apt-get install -y bash-completion
@@ -143,6 +136,17 @@ echo '======== Helm 설치 ========'
 curl -O https://get.helm.sh/helm-v3.19.2-linux-amd64.tar.gz
 tar -zxvf helm-v3.19.2-linux-amd64.tar.gz
 mv linux-amd64/helm /usr/bin/helm
+
+echo '======== Pod Network 설치 (Cilium) ========'
+helm repo add cilium https://helm.cilium.io/
+helm pull cilium/cilium --untar --version 1.20.1
+helm upgrade --install cilium ./cilium -n kube-system \
+   --set ingressController.enabled=true \
+   --set ingressController.loadbalancerMode=shared \
+   --set enforceHttps=false  \
+   --set kubeProxyReplacement=true
+
+kubectl scale deployment cilium-operator -n kube-system --replicas=1
 
 echo '======== [10] 시험 환경 사용자 설정 ========'
 

@@ -1,0 +1,8 @@
+ingressController:
+  enabled: true
+  default: false
+  loadbalancerMode: shared
+  enforceHttps: false
+  enableProxyProtocol: true
+
+kubeProxyReplacement: "true"

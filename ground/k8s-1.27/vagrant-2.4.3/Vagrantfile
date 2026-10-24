@@ -40,6 +40,11 @@ timedatectl set-timezone Asia/Seoul
 timedatectl set-ntp true
 chronyc makestep
 
+echo '======== DNS 설정 ========'
+nmcli connection modify "System eth0" ipv4.dns "8.8.8.8 1.1.1.1"
+nmcli connection modify "System eth0" ipv4.ignore-auto-dns yes
+nmcli connection up "System eth0"
+
 echo '======== [4-3] Disk 확장 / Bug: soft lockup 설정 추가========'
 # https://cafe.naver.com/kubeops/25
 yum install -y cloud-utils-growpart
