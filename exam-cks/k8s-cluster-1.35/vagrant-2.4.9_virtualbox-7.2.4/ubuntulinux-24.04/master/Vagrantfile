@@ -32,7 +32,7 @@ echo "root:vagrant" | chpasswd
 
 systemctl restart ssh
 
-echo '======== 타임존 설정 및 동기화========'
+echo '======== 타임존 설정 및 동기화========='
 timedatectl set-timezone Asia/Seoul
 apt-get install -y chrony
 
