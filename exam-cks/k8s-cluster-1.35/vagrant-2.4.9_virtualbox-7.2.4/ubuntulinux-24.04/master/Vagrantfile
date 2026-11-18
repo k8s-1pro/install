@@ -38,8 +38,7 @@ apt-get install -y chrony
 
 echo '======== [5] kubeadm 설치 전 사전작업 ========'
 echo '======== Swap 비활성화 ========'
-swapoff -a
-sed -i '\|^/swap.img| s|^|#|' /etc/fstab
+swapoff -a && sed -i '/ swap / s/^/#/' /etc/fstab
 
 echo '======== [6] 컨테이너 런타임 설치 ========'
 echo '======== 컨테이너 런타임 설치 전 사전작업 ========'
